@@ -1,100 +1,104 @@
-# Fine-Tuning Mistral for Abstractive Summarization on CNN/DailyMail
+# Mistral Summarization Fine-Tuning with QLoRA and LoRA
 
-## Project Overview
+This repository implements a parameter-efficient fine-tuning pipeline for abstractive summarization using a Mistral-style causal language model, QLoRA, and LoRA adapters.
 
-This project demonstrates the efficient fine-tuning of a quantized Mistral language model for abstractive text summarization using the CNN/DailyMail dataset. It leverages **QLoRA (4-bit quantization)** and **LoRA adapters** for memory-efficient, parameter-efficient training on consumer hardware and provides a full pipeline from data preprocessing to evaluation.
+## Purpose
 
----
+The goal is to explore memory-efficient summarization fine-tuning under limited hardware constraints while keeping the training and evaluation pipeline easy to modify.
 
-## Features
+## What I implemented
 
-- **4-bit Quantization (QLoRA):** Enables training large models on limited hardware.
-- **LoRA Adapters:** Parameter-efficient fine-tuning for fast adaptation.
-- **Custom Training Pipeline:** Modular class-based implementation for easy reuse.
-- **Automated Evaluation:** Computes ROUGE and BERTScore metrics on the test set.
+- Data preprocessing for summarization prompts.
+- QLoRA-based model loading.
+- LoRA adapter setup.
+- Supervised fine-tuning loop.
+- Summary generation utility.
+- Evaluation hooks for ROUGE and BERTScore.
 
----
+## Tech stack
 
-## Model & Dataset
+| Area | Tools |
+|---|---|
+| Base model | Mistral-style causal language model |
+| Fine-tuning | LoRA / QLoRA |
+| Quantization | bitsandbytes 4-bit loading |
+| Training | PyTorch, Transformers, PEFT |
+| Data | CNN/DailyMail-style summarization data |
+| Metrics | ROUGE, BERTScore |
+| Format | Jupyter notebook |
 
-- **Base Model:** Mistral (quantized, causal language modeling)
-- **Dataset:** CNN/DailyMail (v3.0.0, test split)
+## Pipeline
 
----
-
-## Example Evaluation Results
-
-
-
-
+```text
+Load summarization dataset
+        ↓
+Format article-summary pairs into prompts
+        ↓
+Load quantized base model
+        ↓
+Attach LoRA adapters
+        ↓
+Fine-tune on summarization objective
+        ↓
+Generate summaries
+        ↓
+Evaluate with ROUGE and BERTScore
 ```
-ROUGE-1: 0.47
-ROUGE-2: 0.23
-ROUGE-L: 0.39
-
-BERTScore (F1):
-Average: 0.8623
-Min: 0.7912
-Max: 0.8975
-
-```
-*Note: These are sample results for demonstration. Actual performance may vary depending on training configuration.*
-
----
 
 ## Usage
 
-### Training
+Update commands after testing from a clean clone.
 
+```bash
+git clone https://github.com/Arush777/Finetuned-mistral-summartization-model.git
+cd Finetuned-mistral-summartization-model
 ```
+
+Open the notebook:
+
+```bash
+jupyter notebook peft-project.ipynb
+```
+
+## Example training API
+
+```python
 tuner = SFTFineTuner(
     model_name="mistral-base",
-    data_df=my_dataframe,      # Your pandas DataFrame with a 'prompt' column
+    data_df=my_dataframe,
     output_dir="./output"
 )
+
 tuner.run()
-
 ```
 
-### Loading and Inference
+## Evaluation
 
-```
+The notebook is designed to compute:
 
-model, tokenizer = load_finetuned_model("mistral-base", "./output", device="cuda")
-summary = evaluate_article(article_text, tokenizer, model, device="cuda")
-print(summary)
+- ROUGE-1
+- ROUGE-2
+- ROUGE-L
+- BERTScore F1
 
-```
+## Results
 
+Do **not** keep sample metrics here. Replace this table only after rerunning evaluation and saving the outputs.
 
-### Evaluation
+| Run | Base model | Dataset split | ROUGE-1 | ROUGE-2 | ROUGE-L | BERTScore F1 |
+|---|---|---|---:|---:|---:|---:|
+| TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 
-The included script will:
-- Load the CNN/DailyMail test set
-- Generate summaries
-- Compute ROUGE and BERTScore metrics
+## What to add next
 
----
+- Add exact model checkpoint name.
+- Add GPU used and training time.
+- Add real metrics from your latest run.
+- Add 3 example articles with generated vs reference summaries.
+- Add `requirements.txt`.
+- Add a script version outside the notebook.
+- Fix the repository spelling from `summartization` to `summarization` if possible.
 
-## Technical Highlights
+## Status
 
-- **Efficient Quantized Training:** 4-bit quantization with BitsAndBytes.
-- **LoRA Integration:** Reduces trainable parameters for faster, more efficient fine-tuning.
-- **Comprehensive Evaluation:** Automated reporting of ROUGE and BERTScore.
-
----
-
-## Requirements
-
-- Python 3.8+
-- PyTorch
-- Hugging Face Transformers, Datasets, PEFT, BitsAndBytes, Evaluate, BERTScore
-- GPU with bfloat16 support recommended
-
----
-
-## Contact
-
-For questions or collaboration, please open an issue or contact me via email.
-
-
+Notebook-based fine-tuning experiment. This should be treated as a learning/research repo unless real evaluation logs and reproducibility instructions are added.
